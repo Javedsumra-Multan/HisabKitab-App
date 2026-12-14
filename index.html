@@ -3,6 +3,25 @@
 <style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#f2f5f3;padding-bottom:130px}.top{background:#0f7a4a;color:#fff;padding:18px 16px 30px;border-radius:0 0 22px 22px}.top h2{font-size:22px}.card{background:#fff;margin:-18px 16px 0;padding:16px;border-radius:16px;box-shadow:0 4px 15px #0001}.card .bal{font-size:28px;font-weight:800;margin:6px 0}.grid2{display:flex;gap:10px;margin-top:12px}.mini{flex:1;background:#f6fbf8;padding:10px;border-radius:12px}.mini b{color:#0f7a4a}.mini .red{color:#e53935}.sec{padding:16px}.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.q{background:#fff;padding:14px 6px;border-radius:14px;text-align:center;box-shadow:0 2px 8px #0001;cursor:pointer}.q span{font-size:22px;display:block}.q p{font-size:12px;margin-top:6px}.trans{background:#fff;border-radius:14px;padding:12px}.trow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}.in{color:#0f7a4a;font-weight:700}.out{color:#e53935;font-weight:700}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:14px 0 10px;box-shadow:0 -2px 10px #0002}.nav div{text-align:center;font-size:11px;color:#777}.nav .active{color:#0f7a4a;font-weight:700}.add{width:52px;height:52px;background:#0f7a4a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin-top:-28px;cursor:pointer}
 .popup{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:99}.box{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:20px}.box input,.box select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}.btn{background:#0f7a4a;color:#fff;border:none;padding:13px;width:100%;border-radius:12px;font-size:16px;font-weight:700;margin-top:8px}.btn2{background:#eee;border:none;padding:10px;width:100%;border-radius:10px;margin-top:6px}
 </style></head><body>
+  <div id="lock" style="position:fixed;inset:0;background:#0f7a4a;z-index:999;display:flex;align-items:center;justify-content:center;padding:20px">
+<div style="background:#fff;width:100%;max-width:320px;border-radius:20px;padding:24px;text-align:center">
+<h2 style="color:#0f7a4a">🔒 Hisab Kitab</h2>
+<p style="margin:10px 0;color:#666;font-size:14px">Apna Password Likho</p>
+<input id="passInput" type="password" placeholder="Password" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px">
+<button onclick="checkPass()" style="background:#0f7a4a;color:#fff;border:none;padding:13px;width:100%;border-radius:12px;font-size:16px;font-weight:700;margin-top:12px">Open Karo</button>
+<p id="wrong" style="color:red;font-size:13px;margin-top:8px;display:none">Ghalat Password Hai!</p>
+</div></div>
+<script>
+function checkPass(){
+  if(document.getElementById('passInput').value==='Admin@123'){
+    document.getElementById('lock').style.display='none';
+    sessionStorage.setItem('hk_login','yes');
+  }else{
+    document.getElementById('wrong').style.display='block';
+  }
+}
+if(sessionStorage.getItem('hk_login')==='yes'){document.getElementById('lock').style.display='none';}
+</script>
 <div class="top"><div style="display:flex;justify-content:space-between"><div><h2>Hisab Kitab</h2><p>Assalam-o-Alaikum, Ahmad</p></div><div style="background:#ffffff33;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center">🔔</div></div></div>
 <div class="card"><h3>Total Balance</h3><div class="bal" id="bal">Rs 0</div><p style="font-size:13px;color:#666">Muhammad Ahmad - Main Cash</p><div class="grid2"><div class="mini"><p>Total Cash In</p><b id="cashIn">Rs 0</b></div><div class="mini"><p>Total Cash Out</p><b class="red" id="cashOut">Rs 0</b></div></div></div>
 <div class="sec"><h3>Quick Actions</h3><div class="qgrid"><div class="q" onclick="openParty()"><span>👥</span><p>New Party</p></div><div class="q" onclick="openTrans('in')"><span>⬆️</span><p>CRV - Cash In</p></div><div class="q" onclick="openTrans('out')"><span>⬇️</span><p>CPV - Cash Out</p></div><div class="q" onclick="openTrans('in')"><span>📝</span><p>JV</p></div><div class="q" onclick="openTrans('out')"><span>💸</span><p>Expense</p></div><div class="q" onclick="showAll()"><span>📊</span><p>Report</p></div></div></div>
