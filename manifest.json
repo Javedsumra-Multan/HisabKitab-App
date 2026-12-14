@@ -2,10 +2,10 @@
   "background_color": "#ffffff",
   "dir": "ltr",
   "display": "standalone",
-  "name": "Hisab Kitab",
+  "name": "HisabKitab",
   "orientation": "any",
   "scope": "/",
-  "short_name": "Hisab Kitab",
+  "short_name": "HisabKitab",
   "start_url": "/",
   "theme_color": "#ffffff"
 }
