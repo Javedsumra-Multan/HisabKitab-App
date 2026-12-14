@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisab Kitab</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;margin:0;padding:20px}
+.box{background:white;padding:20px;border-radius:10px;max-width:400px;margin:auto}
+input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-radius:8px;font-size:16px}
+.card{background:#e8f5e9;padding:15px;border-radius:10px;margin:10px 0;font-size:18px}
+</style>
+</head>
+<body>
+<div class="box" id="loginBox">
+<h2>Hisab Kitab</h2>
+<p>Username</p>
+<input id="u" value="admin">
+<p>Password</p>
+<input id="p" type="password" placeholder="Password likhein">
+<button onclick="login()">Login</button>
+<p id="msg" style="color:red"></p>
+</div>
+
+<div class="box" id="homeBox" style="display:none">
+<h2>Assalam-o-Alaikum Bhai</h2>
+<div class="card">📒 Ledger - Party Ka Khata</div>
+<div class="card">🧾 Voucher Banao - CRV / CPV / BV / GV</div>
+<div class="card">💸 Expense</div>
+<div class="card">📊 Report - Aaj Ka Hisab</div>
+</div>
+
+<script>
+function login(){
+  var u=document.getElementById('u').value;
+  var p=document.getElementById('p').value;
+  if(u=="admin" && p=="1234"){
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('homeBox').style.display='block';
+  } else {
+    document.getElementById('msg').innerText="Bhai, Password ghalat hai!";
+  }
+}
+</script>
+</body>
+</html>
