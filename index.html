@@ -11,6 +11,7 @@ button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-ra
 .btn2{background:#eee;color:#000}
 .card{background:#e8f5e9;padding:14px;border-radius:10px;margin:8px 0;font-size:17px}
 .item{background:#f9f9f9;padding:10px;border-radius:8px;margin:6px 0;border-left:4px solid #1a7f37}
+.party{background:#fff3cd;padding:13px;border-radius:10px;margin:8px 0;font-size:17px;border:1px solid #ffdf7e}
 </style>
 </head>
 <body>
@@ -25,7 +26,8 @@ button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-ra
 <div class="box" id="homeBox" style="display:none">
 <h2>Assalam-o-Alaikum Bhai</h2>
 <div class="card" onclick="show('voucher')">🧾 Voucher Banao - CRV / CPV / BV / GV</div>
-<div class="card" onclick="show('ledger')">📒 Ledger - Party Ka Khata</div>
+<div class="card" onclick="show('party')">👥 Party Ka Khata - Alag Alag</div>
+<div class="card" onclick="show('ledger')">📒 Sab Ka Ledger</div>
 <div class="card" onclick="show('expense')">💸 Expense</div>
 <div class="card" onclick="show('report')">📊 Report - Aaj Ka Hisab</div>
 <p><b>Aaj Ka Total Aaya:</b> <span id="tAaya">0</span> | <b>Gaya:</b> <span id="tGaya">0</span></p>
@@ -41,8 +43,21 @@ button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-ra
 <button class="btn2" onclick="show('home')">Wapas</button>
 </div>
 
+<div class="box" id="partyBox" style="display:none">
+<h2>Party Ka Khata</h2><div id="partyList"></div>
+<button class="btn2" onclick="show('home')">Wapas</button>
+</div>
+
+<div class="box" id="partyDetailBox" style="display:none">
+<h2 id="partyName">Party</h2>
+<p><b>Total Aaya:</b> <span id="pAaya">0</span> | <b>Total Gaya:</b> <span id="pGaya">0</span></p>
+<p><b>Baki:</b> <span id="pBaki" style="color:green;font-weight:bold">0</span></p>
+<div id="partyDetailList"></div>
+<button class="btn2" onclick="show('party')">Wapas</button>
+</div>
+
 <div class="box" id="ledgerBox" style="display:none">
-<h2>Ledger</h2><div id="ledgerList"></div>
+<h2>Sab Ka Ledger</h2><div id="ledgerList"></div>
 <button class="btn2" onclick="show('home')">Wapas</button>
 </div>
 
@@ -61,11 +76,13 @@ button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-ra
 
 <script>
 let data=JSON.parse(localStorage.getItem('hisab')||'[]');
+let curParty='';
 function login(){if(document.getElementById('u').value=="admin" && document.getElementById('p').value=="1234"){show('home')}else{document.getElementById('msg').innerText="Bhai, Password ghalat hai!";}}
 function show(x){
- ['loginBox','homeBox','voucherBox','ledgerBox','expenseBox','reportBox'].forEach(id=>document.getElementById(id).style.display='none');
+ ['loginBox','homeBox','voucherBox','partyBox','partyDetailBox','ledgerBox','expenseBox','reportBox'].forEach(id=>document.getElementById(id).style.display='none');
  if(x=='home'){document.getElementById('homeBox').style.display='block'; updateHome();}
  if(x=='voucher')document.getElementById('voucherBox').style.display='block';
+ if(x=='party'){document.getElementById('partyBox').style.display='block'; showParty();}
  if(x=='ledger'){document.getElementById('ledgerBox').style.display='block'; showLedger();}
  if(x=='expense')document.getElementById('expenseBox').style.display='block';
  if(x=='report'){document.getElementById('reportBox').style.display='block'; showReport();}
@@ -92,6 +109,27 @@ function showLedger(){
  let h=''; if(data.length==0)h='Abhi koi entry nahi hai';
  data.slice().reverse().forEach(d=>{h+=`<div class="item"><b>${d.type}</b> - ${d.party}<br>Rs. ${d.amt} - ${d.note}<br><small>${d.date}</small></div>`});
  document.getElementById('ledgerList').innerHTML=h;
+}
+function showParty(){
+ let parties=[...new Set(data.map(d=>d.party))];
+ let h=''; if(parties.length==0)h='Abhi koi party nahi hai. Pehle Voucher banao.';
+ parties.forEach(p=>{
+   let a=0,g=0; data.filter(d=>d.party==p).forEach(d=>{if(d.type.includes('CRV'))a+=d.amt; if(d.type.includes('CPV'))g+=d.amt;});
+   h+=`<div class="party" onclick="openParty('${p}')"><b>${p}</b><br>Aaya: ${a} | Gaya: ${g} | Baki: ${a-g}<br><small>Khata Dekhne Ke Liye Click Karo</small></div>`;
+ });
+ document.getElementById('partyList').innerHTML=h;
+}
+function openParty(p){
+ curParty=p; document.getElementById('partyName').innerText=p+' Ka Khata';
+ let a=0,g=0; let h='';
+ data.filter(d=>d.party==p).slice().reverse().forEach(d=>{
+   if(d.type.includes('CRV'))a+=d.amt; if(d.type.includes('CPV'))g+=d.amt;
+   h+=`<div class="item"><b>${d.type}</b><br>Rs. ${d.amt} - ${d.note}<br><small>${d.date}</small></div>`;
+ });
+ document.getElementById('pAaya').innerText=a; document.getElementById('pGaya').innerText=g; document.getElementById('pBaki').innerText=a-g;
+ document.getElementById('partyDetailList').innerHTML=h;
+ ['loginBox','homeBox','voucherBox','partyBox','partyDetailBox','ledgerBox','expenseBox','reportBox'].forEach(id=>document.getElementById(id).style.display='none');
+ document.getElementById('partyDetailBox').style.display='block';
 }
 function showReport(){showLedger(); document.getElementById('reportList').innerHTML=document.getElementById('ledgerList').innerHTML;}
 </script>
