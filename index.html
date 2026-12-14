@@ -4,43 +4,96 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hisab Kitab</title>
 <style>
-body{font-family:Arial;background:#f2f2f2;margin:0;padding:20px}
-.box{background:white;padding:20px;border-radius:10px;max-width:400px;margin:auto}
-input{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-radius:8px;font-size:16px}
-.card{background:#e8f5e9;padding:15px;border-radius:10px;margin:10px 0;font-size:18px}
+body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
+.box{background:white;padding:18px;border-radius:12px;max-width:450px;margin:auto}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-radius:8px;font-size:16px;margin-top:8px}
+.btn2{background:#eee;color:#000}
+.card{background:#e8f5e9;padding:14px;border-radius:10px;margin:8px 0;font-size:17px}
+.item{background:#f9f9f9;padding:10px;border-radius:8px;margin:6px 0;border-left:4px solid #1a7f37}
 </style>
 </head>
 <body>
 <div class="box" id="loginBox">
 <h2>Hisab Kitab</h2>
-<p>Username</p>
-<input id="u" value="admin">
-<p>Password</p>
-<input id="p" type="password" placeholder="Password likhein">
+<p>Username</p><input id="u" value="admin">
+<p>Password</p><input id="p" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
 <p id="msg" style="color:red"></p>
 </div>
 
 <div class="box" id="homeBox" style="display:none">
 <h2>Assalam-o-Alaikum Bhai</h2>
-<div class="card">📒 Ledger - Party Ka Khata</div>
-<div class="card">🧾 Voucher Banao - CRV / CPV / BV / GV</div>
-<div class="card">💸 Expense</div>
-<div class="card">📊 Report - Aaj Ka Hisab</div>
+<div class="card" onclick="show('voucher')">🧾 Voucher Banao - CRV / CPV / BV / GV</div>
+<div class="card" onclick="show('ledger')">📒 Ledger - Party Ka Khata</div>
+<div class="card" onclick="show('expense')">💸 Expense</div>
+<div class="card" onclick="show('report')">📊 Report - Aaj Ka Hisab</div>
+<p><b>Aaj Ka Total Aaya:</b> <span id="tAaya">0</span> | <b>Gaya:</b> <span id="tGaya">0</span></p>
+</div>
+
+<div class="box" id="voucherBox" style="display:none">
+<h2>Voucher Banao</h2>
+<select id="vType"><option>CRV - Cash Aaya</option><option>CPV - Cash Gaya</option><option>BV - Bank Voucher</option><option>GV - General Voucher</option></select>
+<input id="vParty" placeholder="Party Ka Naam - Misal: Ali">
+<input id="vAmount" type="number" placeholder="Amount - Misal: 5000">
+<input id="vNote" placeholder="Wajah - Misal: Gandum Ka Paisa">
+<button onclick="saveVoucher()">Save Voucher</button>
+<button class="btn2" onclick="show('home')">Wapas</button>
+</div>
+
+<div class="box" id="ledgerBox" style="display:none">
+<h2>Ledger</h2><div id="ledgerList"></div>
+<button class="btn2" onclick="show('home')">Wapas</button>
+</div>
+
+<div class="box" id="expenseBox" style="display:none">
+<h2>Expense</h2>
+<input id="eName" placeholder="Expense - Misal: Petrol">
+<input id="eAmount" type="number" placeholder="Amount">
+<button onclick="saveExpense()">Save Expense</button>
+<button class="btn2" onclick="show('home')">Wapas</button>
+</div>
+
+<div class="box" id="reportBox" style="display:none">
+<h2>Aaj Ka Hisab</h2><div id="reportList"></div>
+<button class="btn2" onclick="show('home')">Wapas</button>
 </div>
 
 <script>
-function login(){
-  var u=document.getElementById('u').value;
-  var p=document.getElementById('p').value;
-  if(u=="admin" && p=="1234"){
-    document.getElementById('loginBox').style.display='none';
-    document.getElementById('homeBox').style.display='block';
-  } else {
-    document.getElementById('msg').innerText="Bhai, Password ghalat hai!";
-  }
+let data=JSON.parse(localStorage.getItem('hisab')||'[]');
+function login(){if(document.getElementById('u').value=="admin" && document.getElementById('p').value=="1234"){show('home')}else{document.getElementById('msg').innerText="Bhai, Password ghalat hai!";}}
+function show(x){
+ ['loginBox','homeBox','voucherBox','ledgerBox','expenseBox','reportBox'].forEach(id=>document.getElementById(id).style.display='none');
+ if(x=='home'){document.getElementById('homeBox').style.display='block'; updateHome();}
+ if(x=='voucher')document.getElementById('voucherBox').style.display='block';
+ if(x=='ledger'){document.getElementById('ledgerBox').style.display='block'; showLedger();}
+ if(x=='expense')document.getElementById('expenseBox').style.display='block';
+ if(x=='report'){document.getElementById('reportBox').style.display='block'; showReport();}
 }
+function saveVoucher(){
+ let amt=Number(document.getElementById('vAmount').value);
+ if(!amt){alert('Bhai, Amount likho');return;}
+ data.push({type:document.getElementById('vType').value, party:document.getElementById('vParty').value||'Cash', amt:amt, note:document.getElementById('vNote').value, date:new Date().toLocaleDateString()});
+ localStorage.setItem('hisab',JSON.stringify(data));
+ alert('Bhai, Voucher Save Ho Gaya!'); show('home');
+}
+function saveExpense(){
+ let amt=Number(document.getElementById('eAmount').value);
+ if(!amt){alert('Bhai, Amount likho');return;}
+ data.push({type:'Expense', party:document.getElementById('eName').value, amt:amt, note:'Expense', date:new Date().toLocaleDateString()});
+ localStorage.setItem('hisab',JSON.stringify(data));
+ alert('Bhai, Expense Save Ho Gaya!'); show('home');
+}
+function updateHome(){
+ let a=0,g=0; data.forEach(d=>{if(d.type.includes('CRV'))a+=d.amt; if(d.type.includes('CPV')||d.type=='Expense')g+=d.amt;});
+ document.getElementById('tAaya').innerText=a; document.getElementById('tGaya').innerText=g;
+}
+function showLedger(){
+ let h=''; if(data.length==0)h='Abhi koi entry nahi hai';
+ data.slice().reverse().forEach(d=>{h+=`<div class="item"><b>${d.type}</b> - ${d.party}<br>Rs. ${d.amt} - ${d.note}<br><small>${d.date}</small></div>`});
+ document.getElementById('ledgerList').innerHTML=h;
+}
+function showReport(){showLedger(); document.getElementById('reportList').innerHTML=document.getElementById('ledgerList').innerHTML;}
 </script>
 </body>
 </html>
