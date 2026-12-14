@@ -111,7 +111,7 @@ function showLedger(){
  document.getElementById('ledgerList').innerHTML=h;
 }
 function showParty(){
- let parties=[...new Set(data.map(d=>d.party))];
+ let parties=[...new Set(data.filter(d=>d.type!='Expense').map(d=>d.party))];
  let h=''; if(parties.length==0)h='Abhi koi party nahi hai. Pehle Voucher banao.';
  parties.forEach(p=>{
    let a=0,g=0; data.filter(d=>d.party==p).forEach(d=>{if(d.type.includes('CRV'))a+=d.amt; if(d.type.includes('CPV'))g+=d.amt;});
