@@ -9,6 +9,8 @@ body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
 input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-radius:8px;font-size:16px;margin-top:8px}
 .btn2{background:#eee;color:#000}
+.btnWA{background:#25D366}
+.btnPrint{background:#007bff}
 .card{background:#e8f5e9;padding:14px;border-radius:10px;margin:8px 0;font-size:17px}
 .item{background:#f9f9f9;padding:10px;border-radius:8px;margin:6px 0;border-left:4px solid #1a7f37}
 .party{background:#fff3cd;padding:13px;border-radius:10px;margin:8px 0;font-size:17px;border:1px solid #ffdf7e}
@@ -53,6 +55,8 @@ button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-ra
 <p><b>Total Aaya:</b> <span id="pAaya">0</span> | <b>Total Gaya:</b> <span id="pGaya">0</span></p>
 <p><b>Baki:</b> <span id="pBaki" style="color:green;font-weight:bold">0</span></p>
 <div id="partyDetailList"></div>
+<button class="btnWA" onclick="shareParty()">WhatsApp Pe Bhejo</button>
+<button class="btnPrint" onclick="window.print()">Print Karo</button>
 <button class="btn2" onclick="show('party')">Wapas</button>
 </div>
 
@@ -130,6 +134,12 @@ function openParty(p){
  document.getElementById('partyDetailList').innerHTML=h;
  ['loginBox','homeBox','voucherBox','partyBox','partyDetailBox','ledgerBox','expenseBox','reportBox'].forEach(id=>document.getElementById(id).style.display='none');
  document.getElementById('partyDetailBox').style.display='block';
+}
+function shareParty(){
+ let a=document.getElementById('pAaya').innerText, g=document.getElementById('pGaya').innerText, b=document.getElementById('pBaki').innerText;
+ let txt="Hisab Kitab - "+curParty+" Ka Khata\nTotal Aaya: "+a+"\nTotal Gaya: "+g+"\nBaki: "+b+"\n\nDetail:\n";
+ data.filter(d=>d.party==curParty).forEach(d=>{txt+=d.type+" - Rs."+d.amt+" - "+d.note+" - "+d.date+"\n";});
+ window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
 }
 function showReport(){showLedger(); document.getElementById('reportList').innerHTML=document.getElementById('ledgerList').innerHTML;}
 </script>
