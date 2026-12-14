@@ -11,6 +11,7 @@ button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-ra
 .btn2{background:#eee;color:#000}
 .btnWA{background:#25D366}
 .btnPrint{background:#007bff}
+.btnBackup{background:#ff9800}
 .card{background:#e8f5e9;padding:14px;border-radius:10px;margin:8px 0;font-size:17px}
 .item{background:#f9f9f9;padding:10px;border-radius:8px;margin:6px 0;border-left:4px solid #1a7f37}
 .party{background:#fff3cd;padding:13px;border-radius:10px;margin:8px 0;font-size:17px;border:1px solid #ffdf7e}
@@ -32,6 +33,7 @@ button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-ra
 <div class="card" onclick="show('ledger')">📒 Sab Ka Ledger</div>
 <div class="card" onclick="show('expense')">💸 Expense</div>
 <div class="card" onclick="show('report')">📊 Report - Aaj Ka Hisab</div>
+<div class="card" style="background:#fff3e0" onclick="show('backup')">💾 Backup Lo - Weekly</div>
 <p><b>Aaj Ka Total Aaya:</b> <span id="tAaya">0</span> | <b>Gaya:</b> <span id="tGaya">0</span></p>
 </div>
 
@@ -78,18 +80,30 @@ button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-ra
 <button class="btn2" onclick="show('home')">Wapas</button>
 </div>
 
+<div class="box" id="backupBox" style="display:none">
+<h2>Backup Lo</h2>
+<p>Bhai, har Sunday ko ye dabao, taake hisab safe rahe.</p>
+<p><b>Total Entries:</b> <span id="bCount">0</span></p>
+<button class="btnBackup" onclick="downloadBackup()">Backup File Download Karo</button>
+<p style="margin-top:15px">Purana Backup Wapas Lana Ho To:</p>
+<input type="file" id="backupFile" accept=".json">
+<button onclick="restoreBackup()">Backup Wapas Lao</button>
+<button class="btn2" onclick="show('home')">Wapas</button>
+</div>
+
 <script>
 let data=JSON.parse(localStorage.getItem('hisab')||'[]');
 let curParty='';
 function login(){if(document.getElementById('u').value=="admin" && document.getElementById('p').value=="1234"){show('home')}else{document.getElementById('msg').innerText="Bhai, Password ghalat hai!";}}
 function show(x){
- ['loginBox','homeBox','voucherBox','partyBox','partyDetailBox','ledgerBox','expenseBox','reportBox'].forEach(id=>document.getElementById(id).style.display='none');
+ ['loginBox','homeBox','voucherBox','partyBox','partyDetailBox','ledgerBox','expenseBox','reportBox','backupBox'].forEach(id=>document.getElementById(id).style.display='none');
  if(x=='home'){document.getElementById('homeBox').style.display='block'; updateHome();}
  if(x=='voucher')document.getElementById('voucherBox').style.display='block';
  if(x=='party'){document.getElementById('partyBox').style.display='block'; showParty();}
  if(x=='ledger'){document.getElementById('ledgerBox').style.display='block'; showLedger();}
  if(x=='expense')document.getElementById('expenseBox').style.display='block';
  if(x=='report'){document.getElementById('reportBox').style.display='block'; showReport();}
+ if(x=='backup'){document.getElementById('backupBox').style.display='block'; document.getElementById('bCount').innerText=data.length;}
 }
 function saveVoucher(){
  let amt=Number(document.getElementById('vAmount').value);
@@ -132,7 +146,7 @@ function openParty(p){
  });
  document.getElementById('pAaya').innerText=a; document.getElementById('pGaya').innerText=g; document.getElementById('pBaki').innerText=a-g;
  document.getElementById('partyDetailList').innerHTML=h;
- ['loginBox','homeBox','voucherBox','partyBox','partyDetailBox','ledgerBox','expenseBox','reportBox'].forEach(id=>document.getElementById(id).style.display='none');
+ ['loginBox','homeBox','voucherBox','partyBox','partyDetailBox','ledgerBox','expenseBox','reportBox','backupBox'].forEach(id=>document.getElementById(id).style.display='none');
  document.getElementById('partyDetailBox').style.display='block';
 }
 function shareParty(){
@@ -140,6 +154,16 @@ function shareParty(){
  let txt="Hisab Kitab - "+curParty+" Ka Khata\nTotal Aaya: "+a+"\nTotal Gaya: "+g+"\nBaki: "+b+"\n\nDetail:\n";
  data.filter(d=>d.party==curParty).forEach(d=>{txt+=d.type+" - Rs."+d.amt+" - "+d.note+" - "+d.date+"\n";});
  window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
+}
+function downloadBackup(){
+ let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+ let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='HisabKitab-Backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+ alert('Bhai, Backup Download Ho Gaya! Isko WhatsApp pe khud ko bhej do.');
+}
+function restoreBackup(){
+ let f=document.getElementById('backupFile').files[0];
+ if(!f){alert('Bhai, pehle file select karo');return;}
+ let r=new FileReader(); r.onload=function(){ try{ data=JSON.parse(r.result); localStorage.setItem('hisab',JSON.stringify(data)); alert('Bhai, Backup Wapas Aa Gaya!'); show('home'); }catch(e){alert('Bhai, ye file theek nahi hai');} }; r.readAsText(f);
 }
 function showReport(){showLedger(); document.getElementById('reportList').innerHTML=document.getElementById('ledgerList').innerHTML;}
 </script>
