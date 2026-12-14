@@ -1,171 +1,43 @@
 <!DOCTYPE html>
-<html>
+<html lang="ur">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hisab Kitab</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f7a4a">
 <style>
-body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
-.box{background:white;padding:18px;border-radius:12px;max-width:450px;margin:auto}
-input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{width:100%;padding:12px;background:#1a7f37;color:white;border:0;border-radius:8px;font-size:16px;margin-top:8px}
-.btn2{background:#eee;color:#000}
-.btnWA{background:#25D366}
-.btnPrint{background:#007bff}
-.btnBackup{background:#ff9800}
-.card{background:#e8f5e9;padding:14px;border-radius:10px;margin:8px 0;font-size:17px}
-.item{background:#f9f9f9;padding:10px;border-radius:8px;margin:6px 0;border-left:4px solid #1a7f37}
-.party{background:#fff3cd;padding:13px;border-radius:10px;margin:8px 0;font-size:17px;border:1px solid #ffdf7e}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f2f5f3;padding-bottom:80px}
+.top{background:#0f7a4a;color:#fff;padding:18px 16px 30px;border-radius:0 0 22px 22px}
+.top h2{font-size:22px}.top p{font-size:13px;opacity:.9}
+.top .row{display:flex;justify-content:space-between;align-items:center}
+.bell{background:#ffffff33;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.card{background:#fff;margin:-18px 16px 0;padding:16px;border-radius:16px;box-shadow:0 4px 15px #0001}
+.card h3{font-size:15px;color:#333}
+.card .bal{font-size:28px;font-weight:800;margin:6px 0}
+.card .sub{font-size:13px;color:#666}
+.grid2{display:flex;gap:10px;margin-top:12px}
+.mini{flex:1;background:#f6fbf8;padding:10px;border-radius:12px}
+.mini b{color:#0f7a4a}.mini .red{color:#e53935}
+.sec{padding:16px}.sec h3{margin-bottom:12px}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.q{background:#fff;padding:14px 6px;border-radius:14px;text-align:center;box-shadow:0 2px 8px #0001}
+.q span{font-size:22px;display:block}.q p{font-size:12px;margin-top:6px}
+.trans{background:#fff;border-radius:14px;padding:12px}
+.trow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
+.trow:last-child{border:none}
+.in{color:#0f7a4a;font-weight:700}.out{color:#e53935;font-weight:700}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;box-shadow:0 -2px 10px #0002}
+.nav div{text-align:center;font-size:11px;color:#777}.nav .active{color:#0f7a4a;font-weight:700}
+.add{width:52px;height:52px;background:#0f7a4a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin-top:-28px}
 </style>
 </head>
 <body>
-<div class="box" id="loginBox">
-<h2>Hisab Kitab</h2>
-<p>Username</p><input id="u" value="admin">
-<p>Password</p><input id="p" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<p id="msg" style="color:red"></p>
-</div>
-
-<div class="box" id="homeBox" style="display:none">
-<h2>Assalam-o-Alaikum Bhai</h2>
-<div class="card" onclick="show('voucher')">🧾 Voucher Banao - CRV / CPV / BV / GV</div>
-<div class="card" onclick="show('party')">👥 Party Ka Khata - Alag Alag</div>
-<div class="card" onclick="show('ledger')">📒 Sab Ka Ledger</div>
-<div class="card" onclick="show('expense')">💸 Expense</div>
-<div class="card" onclick="show('report')">📊 Report - Aaj Ka Hisab</div>
-<div class="card" style="background:#fff3e0" onclick="show('backup')">💾 Backup Lo - Weekly</div>
-<p><b>Aaj Ka Total Aaya:</b> <span id="tAaya">0</span> | <b>Gaya:</b> <span id="tGaya">0</span></p>
-</div>
-
-<div class="box" id="voucherBox" style="display:none">
-<h2>Voucher Banao</h2>
-<select id="vType"><option>CRV - Cash Aaya</option><option>CPV - Cash Gaya</option><option>BV - Bank Voucher</option><option>GV - General Voucher</option></select>
-<input id="vParty" placeholder="Party Ka Naam - Misal: Ali">
-<input id="vAmount" type="number" placeholder="Amount - Misal: 5000">
-<input id="vNote" placeholder="Wajah - Misal: Gandum Ka Paisa">
-<button onclick="saveVoucher()">Save Voucher</button>
-<button class="btn2" onclick="show('home')">Wapas</button>
-</div>
-
-<div class="box" id="partyBox" style="display:none">
-<h2>Party Ka Khata</h2><div id="partyList"></div>
-<button class="btn2" onclick="show('home')">Wapas</button>
-</div>
-
-<div class="box" id="partyDetailBox" style="display:none">
-<h2 id="partyName">Party</h2>
-<p><b>Total Aaya:</b> <span id="pAaya">0</span> | <b>Total Gaya:</b> <span id="pGaya">0</span></p>
-<p><b>Baki:</b> <span id="pBaki" style="color:green;font-weight:bold">0</span></p>
-<div id="partyDetailList"></div>
-<button class="btnWA" onclick="shareParty()">WhatsApp Pe Bhejo</button>
-<button class="btnPrint" onclick="window.print()">Print Karo</button>
-<button class="btn2" onclick="show('party')">Wapas</button>
-</div>
-
-<div class="box" id="ledgerBox" style="display:none">
-<h2>Sab Ka Ledger</h2><div id="ledgerList"></div>
-<button class="btn2" onclick="show('home')">Wapas</button>
-</div>
-
-<div class="box" id="expenseBox" style="display:none">
-<h2>Expense</h2>
-<input id="eName" placeholder="Expense - Misal: Petrol">
-<input id="eAmount" type="number" placeholder="Amount">
-<button onclick="saveExpense()">Save Expense</button>
-<button class="btn2" onclick="show('home')">Wapas</button>
-</div>
-
-<div class="box" id="reportBox" style="display:none">
-<h2>Aaj Ka Hisab</h2><div id="reportList"></div>
-<button class="btn2" onclick="show('home')">Wapas</button>
-</div>
-
-<div class="box" id="backupBox" style="display:none">
-<h2>Backup Lo</h2>
-<p>Bhai, har Sunday ko ye dabao, taake hisab safe rahe.</p>
-<p><b>Total Entries:</b> <span id="bCount">0</span></p>
-<button class="btnBackup" onclick="downloadBackup()">Backup File Download Karo</button>
-<p style="margin-top:15px">Purana Backup Wapas Lana Ho To:</p>
-<input type="file" id="backupFile" accept=".json">
-<button onclick="restoreBackup()">Backup Wapas Lao</button>
-<button class="btn2" onclick="show('home')">Wapas</button>
-</div>
-
-<script>
-let data=JSON.parse(localStorage.getItem('hisab')||'[]');
-let curParty='';
-function login(){if(document.getElementById('u').value=="admin" && document.getElementById('p').value=="1234"){show('home')}else{document.getElementById('msg').innerText="Bhai, Password ghalat hai!";}}
-function show(x){
- ['loginBox','homeBox','voucherBox','partyBox','partyDetailBox','ledgerBox','expenseBox','reportBox','backupBox'].forEach(id=>document.getElementById(id).style.display='none');
- if(x=='home'){document.getElementById('homeBox').style.display='block'; updateHome();}
- if(x=='voucher')document.getElementById('voucherBox').style.display='block';
- if(x=='party'){document.getElementById('partyBox').style.display='block'; showParty();}
- if(x=='ledger'){document.getElementById('ledgerBox').style.display='block'; showLedger();}
- if(x=='expense')document.getElementById('expenseBox').style.display='block';
- if(x=='report'){document.getElementById('reportBox').style.display='block'; showReport();}
- if(x=='backup'){document.getElementById('backupBox').style.display='block'; document.getElementById('bCount').innerText=data.length;}
-}
-function saveVoucher(){
- let amt=Number(document.getElementById('vAmount').value);
- if(!amt){alert('Bhai, Amount likho');return;}
- data.push({type:document.getElementById('vType').value, party:document.getElementById('vParty').value||'Cash', amt:amt, note:document.getElementById('vNote').value, date:new Date().toLocaleDateString()});
- localStorage.setItem('hisab',JSON.stringify(data));
- alert('Bhai, Voucher Save Ho Gaya!'); show('home');
-}
-function saveExpense(){
- let amt=Number(document.getElementById('eAmount').value);
- if(!amt){alert('Bhai, Amount likho');return;}
- data.push({type:'Expense', party:document.getElementById('eName').value, amt:amt, note:'Expense', date:new Date().toLocaleDateString()});
- localStorage.setItem('hisab',JSON.stringify(data));
- alert('Bhai, Expense Save Ho Gaya!'); show('home');
-}
-function updateHome(){
- let a=0,g=0; data.forEach(d=>{if(d.type.includes('CRV'))a+=d.amt; if(d.type.includes('CPV')||d.type=='Expense')g+=d.amt;});
- document.getElementById('tAaya').innerText=a; document.getElementById('tGaya').innerText=g;
-}
-function showLedger(){
- let h=''; if(data.length==0)h='Abhi koi entry nahi hai';
- data.slice().reverse().forEach(d=>{h+=`<div class="item"><b>${d.type}</b> - ${d.party}<br>Rs. ${d.amt} - ${d.note}<br><small>${d.date}</small></div>`});
- document.getElementById('ledgerList').innerHTML=h;
-}
-function showParty(){
- let parties=[...new Set(data.filter(d=>d.type!='Expense').map(d=>d.party))];
- let h=''; if(parties.length==0)h='Abhi koi party nahi hai. Pehle Voucher banao.';
- parties.forEach(p=>{
-   let a=0,g=0; data.filter(d=>d.party==p).forEach(d=>{if(d.type.includes('CRV'))a+=d.amt; if(d.type.includes('CPV'))g+=d.amt;});
-   h+=`<div class="party" onclick="openParty('${p}')"><b>${p}</b><br>Aaya: ${a} | Gaya: ${g} | Baki: ${a-g}<br><small>Khata Dekhne Ke Liye Click Karo</small></div>`;
- });
- document.getElementById('partyList').innerHTML=h;
-}
-function openParty(p){
- curParty=p; document.getElementById('partyName').innerText=p+' Ka Khata';
- let a=0,g=0; let h='';
- data.filter(d=>d.party==p).slice().reverse().forEach(d=>{
-   if(d.type.includes('CRV'))a+=d.amt; if(d.type.includes('CPV'))g+=d.amt;
-   h+=`<div class="item"><b>${d.type}</b><br>Rs. ${d.amt} - ${d.note}<br><small>${d.date}</small></div>`;
- });
- document.getElementById('pAaya').innerText=a; document.getElementById('pGaya').innerText=g; document.getElementById('pBaki').innerText=a-g;
- document.getElementById('partyDetailList').innerHTML=h;
- ['loginBox','homeBox','voucherBox','partyBox','partyDetailBox','ledgerBox','expenseBox','reportBox','backupBox'].forEach(id=>document.getElementById(id).style.display='none');
- document.getElementById('partyDetailBox').style.display='block';
-}
-function shareParty(){
- let a=document.getElementById('pAaya').innerText, g=document.getElementById('pGaya').innerText, b=document.getElementById('pBaki').innerText;
- let txt="Hisab Kitab - "+curParty+" Ka Khata\nTotal Aaya: "+a+"\nTotal Gaya: "+g+"\nBaki: "+b+"\n\nDetail:\n";
- data.filter(d=>d.party==curParty).forEach(d=>{txt+=d.type+" - Rs."+d.amt+" - "+d.note+" - "+d.date+"\n";});
- window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
-}
-function downloadBackup(){
- let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
- let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='HisabKitab-Backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
- alert('Bhai, Backup Download Ho Gaya! Isko WhatsApp pe khud ko bhej do.');
-}
-function restoreBackup(){
- let f=document.getElementById('backupFile').files[0];
- if(!f){alert('Bhai, pehle file select karo');return;}
- let r=new FileReader(); r.onload=function(){ try{ data=JSON.parse(r.result); localStorage.setItem('hisab',JSON.stringify(data)); alert('Bhai, Backup Wapas Aa Gaya!'); show('home'); }catch(e){alert('Bhai, ye file theek nahi hai');} }; r.readAsText(f);
-}
-function showReport(){showLedger(); document.getElementById('reportList').innerHTML=document.getElementById('ledgerList').innerHTML;}
-</script>
+<div class="top"><div class="row"><div><h2>Hisab Kitab</h2><p>Assalam-o-Alaikum, Ahmad</p></div><div class="bell">🔔</div></div></div>
+<div class="card"><h3>Total Balance</h3><div class="bal">Rs 77,200</div><p class="sub">Muhammad Ahmad - Main Cash</p><div class="grid2"><div class="mini"><p>Total Cash In</p><b>Rs 125,400</b></div><div class="mini"><p>Total Cash Out</p><b class="red">Rs 48,200</b></div></div></div>
+<div class="sec"><h3>Quick Actions</h3><div class="qgrid"><div class="q"><span>👥</span><p>Party Ledger</p></div><div class="q"><span>⬆️</span><p>CRV</p></div><div class="q"><span>⬇️</span><p>CPV</p></div><div class="q"><span>📝</span><p>JV</p></div><div class="q"><span>💸</span><p>Expense</p></div><div class="q"><span>📊</span><p>Report</p></div></div></div>
+<div class="sec"><h3>Recent Transactions</h3><div class="trans"><div class="trow"><div><b>Ali Traders</b><br><small>Cash Received</small></div><div class="in">+ Rs 25,000</div></div><div class="trow"><div><b>Shop Rent</b><br><small>Cash Paid</small></div><div class="out">- Rs 15,000</div></div><div class="trow"><div><b>Ahmed Store</b><br><small>Cash Received</small></div><div class="in">+ Rs 12,500</div></div></div></div>
+<div class="nav"><div class="active">🏠<br>Home</div><div>📒<br>Ledger</div><div class="add">+</div><div>📊<br>Reports</div><div>👤<br>Profile</div></div>
 </body>
 </html>
